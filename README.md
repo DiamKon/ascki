@@ -60,6 +60,16 @@ Flag	Description	Example
 --align	Sets text alignment	--align=center
 ```
 
+### How to run the tests
+
+- Open your terminal in the project folder and type:
+
+**bash**
+
+```
+go test -v
+```
+
 ### Technical Implementation
 - Pattern Matching: The Reverse algorithm scans input files column-by-column to match 8-line blocks against banner templates.
 - Dynamic Width: Alignment is calculated using tput cols to detect the current terminal size.
