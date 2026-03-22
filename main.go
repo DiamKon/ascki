@@ -1,15 +1,11 @@
-	package main
+package main
 
 import (
 	"fmt"
 	"os"
+	"reverse/utils"
 	"strings"
 )
-
-type Config struct {
-	Text, Substr, Color, Align, OutputFile, Banner string
-	ReverseFile                                    string
-}
 
 func main() {
 	if len(os.Args) < 2 {
@@ -17,7 +13,7 @@ func main() {
 		return
 	}
 
-	cfg := Config{Banner: "standard", Align: "left"}
+	cfg := utils.Config{Banner: "standard", Align: "left"}
 	var words []string
 
 	// Ενιαίο Loop για όλα τα Flags
@@ -46,7 +42,7 @@ func main() {
 			fmt.Println("Usage: go run . --reverse=<fileName>")
 			return
 		}
-		result, err := HandleReverse(cfg.ReverseFile)
+		result, err := utils.HandleReverse(cfg.ReverseFile)
 		if err != nil {
 			fmt.Println("Error:", err)
 			return
@@ -75,7 +71,7 @@ func main() {
 	}
 
 	// Validations
-	if !isValidBanner(cfg.Banner) {
+	if !utils.IsValidBanner(cfg.Banner) {
 		fmt.Println("Error: invalid banner")
 		return
 	}
@@ -94,8 +90,8 @@ func main() {
 
 	var finalOutput strings.Builder
 	for _, line := range textLines {
-		colorMap := GetColorMap(line, cfg.Substr)
-		finalOutput.WriteString(BuildStyledLine(line, bannerLines, cfg, colorMap))
+		colorMap := utils.GetColorMap(line, cfg.Substr)
+		finalOutput.WriteString(utils.BuildStyledLine(line, bannerLines, cfg, colorMap))
 	}
 
 	// Output (File or Console)
@@ -107,22 +103,5 @@ func main() {
 	} else {
 		fmt.Print(finalOutput.String())
 	}
-}
 
-// Helper για να ελέγχει το banner
-func isValidBanner(b string) bool {
-	return b == "standard" || b == "shadow" || b == "thinkertoy"
-}
-
-// Προσχέδιο της Reverse λογικής
-func HandleReverse(filename string) (string, error) {
-	// Εδώ θα μπει η λογική που διαβάζει το αρχείο και συγκρίνει με το banner
-	// Για αρχή, ας φορτώσουμε το standard.txt ως default για το reverse
-	content, err := os.ReadFile(filename)
-	if err != nil {
-		return "", err
-	}
-    
-    // Εδώ καλείς τη συνάρτηση που κάνει το string matching (την ανάλυση των 8 γραμμών)
-	return "Reversed text from " + filename, nil
 }

@@ -1,4 +1,4 @@
-package main
+package utils
 
 import (
 	"os"
@@ -67,8 +67,8 @@ func TestReverseMode(t *testing.T) {
 	t.Run("Reverse Flag Check", func(t *testing.T) {
 		cmd := exec.Command("go", "run", ".", "--reverse=reverse_me.txt")
 		out, _ := cmd.CombinedOutput()
-		
-		// Since actual reverse logic depends on your map, 
+
+		// Since actual reverse logic depends on your map,
 		// we check if it triggers without crashing.
 		if strings.Contains(string(out), "Error") {
 			t.Errorf("Reverse failed with error: %s", string(out))
