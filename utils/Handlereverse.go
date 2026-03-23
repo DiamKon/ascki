@@ -12,7 +12,16 @@ func HandleReverse(filename string) (string, error) {
 		return "", err
 	}
 
-	lines := strings.Split(strings.ReplaceAll(string(content), "\r\n", "\n"), "\n")
+	// 1. Καθαρίζουμε τα line endings και αφαιρούμε τις κενές γραμμές
+	// ΜΟΝΟ από την αρχή και το τέλος του αρχείου.
+	rawStr := strings.ReplaceAll(string(content), "\r\n", "\n")
+	trimmedStr := strings.Trim(rawStr, "\n")
+	lines := strings.Split(trimmedStr, "\n")
+
+	// Αν το αρχείο είναι άδειο μετά το trim
+	if len(lines) < 8 {
+		return "", fmt.Errorf("file too short or empty")
+	}
 
 	banners := []string{"standard.txt", "shadow.txt", "thinkertoy.txt"}
 
@@ -24,29 +33,26 @@ func HandleReverse(filename string) (string, error) {
 
 		bannerLines := strings.Split(strings.ReplaceAll(string(bannerContent), "\r\n", "\n"), "\n")
 
-		// map: pattern -> rune
+		// map: pattern (8 lines string) -> rune
 		patterns := make(map[string]rune)
 
 		for i := 0; i < 95; i++ {
 			var pattern strings.Builder
-
 			for j := 1; j <= 8; j++ {
 				idx := i*9 + j
 				if idx < len(bannerLines) {
-					// ❗ ΔΕΝ κάνουμε Trim
 					pattern.WriteString(bannerLines[idx])
 					pattern.WriteString("\n")
 				}
 			}
-
 			patterns[pattern.String()] = rune(i + 32)
 		}
 
 		var result strings.Builder
-
+		// Επεξεργασία ανά μπλοκ 8 γραμμών
 		for row := 0; row <= len(lines)-8; row += 8 {
 
-			// βρες max μήκος γραμμής
+			// Βρίσκουμε το μέγιστο μήκος γραμμής στο τρέχον μπλοκ
 			maxLen := 0
 			for i := 0; i < 8; i++ {
 				if len(lines[row+i]) > maxLen {
@@ -57,27 +63,24 @@ func HandleReverse(filename string) (string, error) {
 			for col := 0; col < maxLen; {
 				found := false
 
-				// δοκιμάζουμε widths αλλά πιο ελεγχόμενα
-				for width := 1; width <= maxLen-col; width++ {
-
+				// Δοκιμάζουμε πλάτη (widths) για να βρούμε match
+				// Το 20 είναι ένα ασφαλές max πλάτος για shadow/standard γράμματα
+				for width := 1; width <= 30 && col+width <= maxLen; width++ {
 					var candidate strings.Builder
 
 					for i := 0; i < 8; i++ {
 						line := lines[row+i]
 
-						if col >= len(line) {
-							candidate.WriteString("\n")
-							continue
+						// Παίρνουμε το segment και προσθέτουμε padding αν η γραμμή είναι μικρότερη
+						segment := ""
+						if col < len(line) {
+							end := col + width
+							if end > len(line) {
+								end = len(line)
+							}
+							segment = line[col:end]
 						}
 
-						end := col + width
-						if end > len(line) {
-							end = len(line)
-						}
-
-						segment := line[col:end]
-
-						// ❗ padding για σταθερότητα
 						if len(segment) < width {
 							segment += strings.Repeat(" ", width-len(segment))
 						}
@@ -95,15 +98,18 @@ func HandleReverse(filename string) (string, error) {
 				}
 
 				if !found {
-					col++
+					col++ // Αν δεν βρει τίποτα, προχωράει ένα κενό
 				}
 			}
-
 			result.WriteString("\n")
 		}
 
 		if result.Len() > 0 {
-			return strings.TrimRight(result.String(), "\n"), nil
+			// Επιστρέφουμε το αποτέλεσμα καθαρό
+			finalOutput := strings.TrimSpace(result.String())
+			if finalOutput != "" {
+				return finalOutput, nil
+			}
 		}
 	}
 
